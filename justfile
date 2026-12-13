@@ -49,6 +49,22 @@ run: build
 reference:
     uv run -q tools/gen_reference.py > testdata/reference.json
 
+# landing page (landingpage/, Astro): dev server on http://localhost:4321
+landing-dev:
+    cd landingpage && npm install --no-audit --no-fund && npm run dev
+
+# landing page: static build into landingpage/dist
+landing-build:
+    cd landingpage && npm ci --no-audit --no-fund && npm run build
+
+# landing page: astro check + prettier
+landing-check:
+    cd landingpage && npm ci --no-audit --no-fund && npm run check && npm run lint
+
+# landing page: nginx image (built from the repo root, for docs/img)
+landing-docker:
+    docker build -f landingpage/Dockerfile -t seestaralign-landingpage .
+
 clean:
-    rm -rf bin .dev web/node_modules
+    rm -rf bin .dev web/node_modules landingpage/node_modules landingpage/dist
     node web/scripts/clean-dist.mjs

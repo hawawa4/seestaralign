@@ -1,0 +1,399 @@
+---
+import Base from "../layouts/Base.astro";
+import Media from "../components/Media.astro";
+
+import adjusting from "../../../docs/img/align-adjusting.png";
+import aligned from "../../../docs/img/align-aligned.png";
+import ready from "../../../docs/img/align-ready.png";
+import settings from "../../../docs/img/settings.png";
+import connect from "../../../docs/img/connect.png";
+import log from "../../../docs/img/log.png";
+import phoneNight from "../../../docs/img/phone-adjusting.png";
+import phoneDark from "../../../docs/img/phone-dark.png";
+
+const repo = "https://github.com/hawawa4/seestaralign";
+const nina = "https://nighttime-imaging.eu/";
+
+const title = "Seestar Align";
+const description =
+  "Three-point polar alignment for a ZWO Seestar on a wedge in EQ mode, like NINA's TPPA, " +
+  "from your phone's browser. Runs on a Raspberry Pi, a home server or in Docker. Free and open source.";
+
+const showcase = [
+  {
+    title: "Before you start",
+    body: "The Align tab checks that the Seestar is connected, the location and model are known and ASTAP is installed, and shows the last frame it took.",
+    image: ready,
+    alt: "Align tab before a run: a checklist of five green ticks next to the last frame",
+  },
+  {
+    title: "Starting position",
+    body: "Pick where the run starts by dragging on a sky dome, or type Alt/Az or RA/Dec. With Slew here first on, every run starts by sending the scope there, so you don't have to point it by hand each time.",
+    image: settings,
+    alt: "Settings tab: the starting position on a top-down sky dome, exposure and movement settings, and the display theme",
+  },
+  {
+    title: "Nicely aligned",
+    body: "The arrows tell you which way to turn each knob, the bullseye shows where the axis is relative to the pole, and the graph shows the error coming down. Under 1′ the card lights up.",
+    image: aligned,
+    alt: "Total polar error 30 seconds of arc, marked as within 1 arcminute",
+  },
+  {
+    title: "Connect",
+    body: "seestar.local is found without avahi, and Alpaca discovery finds the port. The S30 and S50 can't be told apart from the sensor alone (nor the two Pros), so if a solve only matches another model's image scale, the app switches to that model.",
+    image: connect,
+    alt: "Connect tab showing the Seestar S50 Pro's camera, mount and site",
+  },
+  {
+    title: "Log",
+    body: "Every slew, point and result, with timestamps. Copy puts it on the clipboard.",
+    image: log,
+    alt: "Log tab listing a full run: slew, three points and the polar error",
+  },
+];
+
+const limits = [
+  "I've only used it with my own Seestar S50 Pro. The S30, S30 Pro and S50 should work the same way, but I haven't tried them.",
+  "It needs a wedge and EQ mode. In alt-az mode there is no polar axis to align.",
+  "It needs a computer on the same network as the Seestar: a Raspberry Pi, a NAS, a home server. There's no standalone phone app.",
+  "The prebuilt Docker images are Linux only (amd64 and arm64).",
+];
+---
+
+<Base title={title} description={description}>
+  <header class="hero">
+    <div class="wrap">
+      <h1>
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M12 1.5l2.3 8.2L22.5 12l-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3z"
+          ></path>
+        </svg>
+        Seestar Align
+      </h1>
+      <p class="sub">
+        Three-point polar alignment for a ZWO Seestar on a wedge. It does what NINA's TPPA does, but
+        runs on a Raspberry Pi or a home server, and you use it from your phone at the scope.
+      </p>
+      <p class="cta">
+        <a class="btn primary" href="#install">
+          Install
+        </a>
+        <a class="btn" href={repo}>
+          Source
+        </a>
+      </p>
+      <p class="fine">Docker image for amd64 and arm64, with ASTAP and a star database included.</p>
+    </div>
+    <div class="wrap shot">
+      <Media
+        src={adjusting}
+        alt="Adjusting: 3 arcminutes 24 arcseconds of total error, with arrows for the altitude and azimuth knobs, a bullseye and a graph of the error over time"
+      />
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h2>Human disclaimer</h2>
+        <div class="text">
+          <p class="muted">
+            Seestar Align is free and open source. I made it for my own Seestar S50 Pro, I don't have enough free sky to align with the regular Seestar procedure, so I basically copied NINA's three point alignment,
+            I used to do it with NINA on a windows VM but I wanted something lighter.
+          </p>
+          <p class="muted">
+            A good part of the code, especially the UI, was written with AI assistance. I'd rather
+            say that up front.
+          </p>
+
+          <h3>Contact</h3>
+          <p class="muted">
+            If you're using this and something doesn't work, or you have ideas,{" "}
+            <a href={`${repo}/issues/new/choose`}>open an issue on GitHub</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps text">
+          <li>
+            <strong>Take a frame and plate-solve it</strong> with ASTAP, then work out where the
+            optics are physically pointing at that moment.
+          </li>
+          <li>
+            <strong>Turn only the RA axis</strong> by 15–20°, solve again, then turn and solve once
+            more.
+          </li>
+          <li>
+            <strong>Find the axis.</strong> The three points lie on a circle around the mount's real
+            RA axis. The angle between that axis and the celestial pole is the polar error, split
+            into altitude and azimuth.
+          </li>
+          <li>
+            <strong>Turn the knobs.</strong> It keeps taking frames while you adjust, and compares
+            each one with the third point, with the sky's rotation since then taken into account.
+            The numbers update every few seconds and don't drift as the mount tracks.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    {showcase.map((f) => (
+      <section class="showcase">
+        <div class="wrap">
+          <h2>{f.title}</h2>
+          <p>{f.body}</p>
+          <Media src={f.image} alt={f.alt} />
+        </div>
+      </section>
+    ))}
+
+    <section class="showcase">
+      <div class="wrap">
+        <h2>At the scope</h2>
+        <p>
+          The default theme uses only red, to keep your eyes dark-adapted, and there's a dimmer that
+          goes below your screen's lowest brightness. The dark theme is for when you don't need
+          that. The screen stays on while a run is going.
+        </p>
+        <div class="phones">
+          <Media
+            src={phoneNight}
+            alt="The alignment screen on a phone in the red night theme"
+            sizes="(min-width: 40rem) 19rem, 46vw"
+          />
+          <Media
+            src={phoneDark}
+            alt="The alignment screen on a phone in the dark theme"
+            sizes="(min-width: 40rem) 19rem, 46vw"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <h2>Install</h2>
+        <div class="text">
+          <h3>On the Seestar</h3>
+          <p>
+            Turn on Alpaca in the Seestar app (on recent firmware: Me → Device Management →
+            Assistive Features → Alpaca), and join the Seestar to your home Wi-Fi. Put it in EQ mode
+            on the wedge and do a rough polar alignment with the app.
+          </p>
+
+          <h3>Docker</h3>
+          <p>
+            The image includes ASTAP and its d50 star database, so it needs nothing else. Use host
+            networking, so the app can find <code>seestar.local</code> and the Seestar's Alpaca
+            server on your network.
+          </p>
+          <pre><code>docker run -d --name seestaralign --network host \
+  -v seestaralign-data:/data --restart unless-stopped \
+  ghcr.io/hawawa4/seestaralign:latest</code></pre>
+          <p>
+            Then open <code>http://&lt;host&gt;:8080</code> on your phone.
+          </p>
+
+          <h3>Without Docker</h3>
+          <p>
+            It's a single Go binary. Build it from source and install ASTAP's command-line version
+            and a star database yourself. The <a href={`${repo}#install`}>README</a> has the
+            details, and a systemd unit for a Raspberry Pi or an LXC container.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Accuracy</h2>
+        <div class="text">
+          <p class="muted">
+            The further RA moves between the three points, the better the fit: the error falls with
+            the square of the distance. With typical plate-solve noise:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Move per step</th>
+                <th>Typical axis error</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10° (NINA's default)</td>
+                <td>~1′</td>
+              </tr>
+              <tr>
+                <td>15°</td>
+                <td>~0.5′</td>
+              </tr>
+              <tr>
+                <td>20° (default)</td>
+                <td>~0.3′</td>
+              </tr>
+              <tr>
+                <td>30°</td>
+                <td>~0.13′</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="muted">
+            The run stops by itself if Dec changes during an RA move (the mount isn't in EQ mode) or
+            if RA doesn't move at all, and the mount is told to stop after every move, error or
+            Stop.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Limitations</h2>
+        <ul class="text">
+          {limits.map((l) => (
+            <li>{l}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Similar software</h2>
+        <ul class="text">
+          <li>
+            NINA's <a href={nina}>Three Point Polar Alignment plugin</a> is the original. Use it if
+            you already run NINA on Windows.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>
+        Seestar Align is an independent project and is not affiliated with, endorsed by or connected
+        to ZWO, the NINA project or ASTAP. Their names are used only to say what it works with.
+      </p>
+      <p>
+        <a href={repo}>GitHub</a> · <a href={`${repo}/issues`}>Report a problem</a>
+      </p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .hero {
+    padding: 2.5rem 0 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .logo {
+    width: 1em;
+    height: 1em;
+    color: #ff4a38;
+  }
+
+  .sub {
+    max-width: 38rem;
+    color: var(--muted);
+    margin: 0.75rem 0 0;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.5rem 0 0.6rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    border-radius: 4px;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .fine {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .shot {
+    margin-top: 2rem;
+  }
+
+  .steps li {
+    margin-bottom: 0.75rem;
+  }
+
+  .showcase p {
+    max-width: 42rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 19rem));
+    gap: 1rem;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: 0 0 1rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.3rem 1.5rem 0.3rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  #install h3:first-child {
+    margin-top: 0;
+  }
+
+  footer {
+    padding: 2rem 0 3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  footer p {
+    max-width: 42rem;
+    margin: 0 0 0.5rem;
+  }
+</style>

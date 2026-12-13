@@ -1,0 +1,123 @@
+---
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import ogSource from "../../../docs/img/align-adjusting.png";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const og = await getImage({ src: ogSource, width: 1200, format: "jpg" });
+const ogUrl = new URL(og.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Seestar Align" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content={String(og.attributes.width)} />
+    <meta property="og:image:height" content={String(og.attributes.height)} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      // Apply a saved override before first paint; with none, CSS follows the system.
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="wrap theme-bar">
+      <div class="theme-select" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="system">
+          System
+        </button>
+        <button type="button" data-theme-choice="light">
+          Light
+        </button>
+        <button type="button" data-theme-choice="dark">
+          Dark
+        </button>
+      </div>
+    </div>
+    <slot />
+  </body>
+</html>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]");
+
+  const current = () => root.dataset.theme ?? "system";
+  const sync = () => {
+    for (const b of buttons)
+      b.setAttribute("aria-pressed", String(b.dataset.themeChoice === current()));
+  };
+
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      const choice = b.dataset.themeChoice!;
+      if (choice === "system") delete root.dataset.theme;
+      else root.dataset.theme = choice;
+      try {
+        if (choice === "system") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", choice);
+      } catch {}
+      sync();
+    });
+  }
+  sync();
+</script>
+
+<style is:global>
+  .theme-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 1rem;
+  }
+
+  .theme-select {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .theme-select button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.7rem;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .theme-select button + button {
+    border-left: 1px solid var(--line);
+  }
+
+  .theme-select button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+  }
+</style>

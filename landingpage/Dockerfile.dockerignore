@@ -1,0 +1,7 @@
+# Only what the landing page build needs (overrides the root .dockerignore).
+*
+!landingpage/
+!docs/img/
+landingpage/node_modules/
+landingpage/dist/
+landingpage/.astro/

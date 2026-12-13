@@ -48,11 +48,10 @@ The data flow is `web` → `session` → (`Rig`, `frameSolver`) → `astro`/`pol
 - `deploy/seestaralign.service` is a hardened systemd unit (DynamicUser, StateDirectory).
 - The host clock matters: 1 s of error is 15″ of sky rotation. The app can sync the Seestar's clock, because the Seestar has no RTC.
 
-## Unverified on real hardware (per README)
+## Real hardware
 
-- Whether `MoveAxis(0, rate)` really turns RA in EQ mode.
-- Whether `SlewToCoordinatesAsync` works (used by the optional starting-position slew, `slewToStart` in `session.go`).
-- Whether the camera supports binary `ImageBytes`.
-- What the Pro models call their wide-angle camera. Cameras named "wide" or "guide" are skipped, and `camera_num` in the settings overrides the choice.
+Runs on a real Seestar S50 Pro: `MoveAxis(0, rate)` turns RA in EQ mode, `SlewToCoordinatesAsync` works for the starting-position slew, and the Pro's main camera is device #0, named "… Telephoto Camera". Cameras named "wide" or "guide" are skipped, and `camera_num` in the settings overrides the choice.
 
-Treat these as open questions when debugging reports from real hardware.
+## Landing page
+
+`landingpage/` is the Astro site for https://seestaralign.hawawa.org (same setup as the eirin repo's landing page). It imports the screenshots from `docs/img/`, which the README also uses. `.github/workflows/landingpage.yml` publishes it as `ghcr.io/hawawa4/seestaralign-landingpage` (nginx, port 8080). `just landing-dev`, `just landing-build`, `just landing-check`.
